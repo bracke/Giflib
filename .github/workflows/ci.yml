@@ -32,6 +32,13 @@ jobs:
           version: 2.1.1
       - run: sudo apt-get update
       - run: sudo apt-get install --yes ffmpeg imagemagick
+      # tools.gpr withs ../giflib.gpr by path and tests_common.gpr: generate
+      # both crates' config projects first (a fresh checkout has neither).
+      # update deploys project_tools: a build that must deploy it fails in
+      # Alire 2.1 ("missing build profile for project_tools").
+      - run: alr build
+      - run: alr --chdir=tests update
+      - run: alr --chdir=tests build
       - run: alr --chdir=tests exec -- gprbuild -q -p -P tools.gpr
       - run: alr --chdir=tests exec -- ./bin/giflib_check external
 
@@ -44,5 +51,12 @@ jobs:
       - uses: alire-project/setup-alire@1ff7d9224297858cc9ecce29b08bc6109f93e49a # v6
         with:
           version: 2.1.1
+      # tools.gpr withs ../giflib.gpr by path and tests_common.gpr: generate
+      # both crates' config projects first (a fresh checkout has neither).
+      # update deploys project_tools: a build that must deploy it fails in
+      # Alire 2.1 ("missing build profile for project_tools").
+      - run: alr build
+      - run: alr --chdir=tests update
+      - run: alr --chdir=tests build
       - run: alr --chdir=tests exec -- gprbuild -q -p -P tools.gpr
       - run: alr --chdir=tests exec -- ./bin/giflib_check tooling

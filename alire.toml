@@ -24,6 +24,19 @@ gnat_native = "^15"
 [build-profiles]
 "*" = "development"
 
+#  tests/ withs ../giflib.gpr by path, so the root crate's generated
+#  config/giflib_config.gpr must exist first: a fresh checkout has none.
+[[actions]]
+type = "test"
+command = ["alr", "build", "--development"]
+
+[[actions]]
+type = "test"
+#  Deploy the tests' pinned crates before building: a build that has to
+#  deploy project_tools itself fails in Alire 2.1 ("missing build profile for
+#  project_tools").
+command = ["alr", "--chdir=tests", "update"]
+
 [[actions]]
 type = "test"
 command = ["alr", "--chdir=tests", "build", "--development"]
