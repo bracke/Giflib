@@ -58,12 +58,15 @@ The following production units are in SPARK mode:
 - `Giflib.Internal.Stream_Arithmetic`: transfer caps and windows plus bounded
   read, skip, and write progress used by the production stream adapters.
 
-The release gate runs flow analysis and level-2 proof with cvc5 over the whole
-SPARK subset:
+The release gate runs flow analysis and level-2 proof with Z3, cvc5 and
+Alt-Ergo (in that order) over the whole SPARK subset, on every core, with
+GNATprove's file-based proof cache in `obj/gnatprove-cache` (the release gate
+creates the folder; gnatprove needs an absolute path to an existing one):
 
 ```sh
 alr exec -- gnatprove -P giflib.gpr \
-  --level=2 --prover=cvc5 --report=all -j1
+  --level=2 --prover=z3,cvc5,altergo --report=all -j0 \
+  --memcached-server=file:$PWD/obj/gnatprove-cache
 ```
 
 `Giflib.Internal.Ownership`, `Owned_Arrays`, `Owned_Buffers`, `Owned_Vectors`,

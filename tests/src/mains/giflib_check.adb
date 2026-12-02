@@ -291,14 +291,26 @@ begin
       Run_Benchmarks
         (Enforce => True,
          Bin_Directory => Release_Tests_Bin);
+      --  GNATprove speed. -j0 uses every core (gnatprove defaults to one).
+      --  Z3 goes first: it settles the nonlinear-arithmetic checks CVC5 can
+      --  spend thousands of steps on, and CVC5 still follows for the rest;
+      --  Alt-Ergo stays last, where its fast failures cost nothing.
+      --  --memcached-server=file:<dir> (no server involved) keeps every
+      --  proved result in obj/gnatprove-cache and reuses it on later runs,
+      --  so after an edit only the touched checks are proved again. The path
+      --  must be absolute and must exist.
+      Ada.Directories.Create_Path (Files.Join (Root, "obj/gnatprove-cache"));
       Run_Alire
         (Processes.Arguments
            ([Processes.Argument ("exec"), Processes.Argument ("--"),
              Processes.Argument ("gnatprove"), Processes.Argument ("-P"),
              Processes.Argument ("giflib.gpr"), Processes.Argument ("--level=2"),
-             Processes.Argument ("--prover=cvc5"),
+             Processes.Argument ("--prover=z3,cvc5,altergo"),
              Processes.Argument ("--report=all"),
-             Processes.Argument ("-j1")]),
+             Processes.Argument ("-j0"),
+             Processes.Argument
+               ("--memcached-server=file:"
+                & Files.Join (Root, "obj/gnatprove-cache"))]),
          "SPARK proof");
       Run_Alire
         (Processes.Arguments
