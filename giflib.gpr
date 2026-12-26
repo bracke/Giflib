@@ -4,20 +4,35 @@ with "giflib_build.gpr";
 library project Giflib is
    Selected_Build_Profile : Giflib_Config.Build_Profile_Kind :=
      External ("GIFLIB_BUILD_PROFILE_OVERRIDE", Giflib_Config.Build_Profile);
+   type Library_Type_Type is ("relocatable", "static", "static-pic");
+   Library_Type : Library_Type_Type := external ("GIFLIB_LIBRARY_TYPE", external ("LIBRARY_TYPE", "static"));
+
+   --  Each kind in its own directories, so that switching never mixes objects
+   --  compiled with and without -fPIC.
+   Object_Suffix := "";
+   Library_Suffix := "";
+   case Library_Type is
+      when "static" =>
+         null;
+      when "static-pic" | "relocatable" =>
+         Object_Suffix := "-" & Library_Type;
+         Library_Suffix := "/" & Library_Type;
+   end case;
+
    for Source_Dirs use ("src");
    case Selected_Build_Profile is
       when "release" =>
-         for Object_Dir use "obj/giflib-release";
-         for Library_Dir use "lib/release";
+         for Object_Dir use "obj/giflib-release" & Object_Suffix;
+         for Library_Dir use "lib/release" & Library_Suffix;
       when "validation" =>
-         for Object_Dir use "obj/giflib-validation";
-         for Library_Dir use "lib/validation";
+         for Object_Dir use "obj/giflib-validation" & Object_Suffix;
+         for Library_Dir use "lib/validation" & Library_Suffix;
       when "development" =>
-         for Object_Dir use "obj/giflib";
-         for Library_Dir use "lib";
+         for Object_Dir use "obj/giflib" & Object_Suffix;
+         for Library_Dir use "lib" & Library_Suffix;
    end case;
    for Library_Name use "giflib";
-   for Library_Kind use "static";
+   for Library_Kind use Library_Type;
    --  Keep implementation children out of the compiled library interface.
    --  White-box tests use a separate project; installed clients can only
    --  depend on the supported units listed here.
